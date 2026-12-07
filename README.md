@@ -2,7 +2,7 @@
 
 **Multi-Rail Payment Settlement & Suspense Reconciliation Lakehouse on Databricks**
 
-Veris is an end-to-end payment operations data platform built on Databricks Unity Catalog and Delta Lake. It reconciles high-volume payment flows across **Core Banking ledgers**, **GhIPSS Instant Pay (GIP) switch callbacks**, **Mobile Money (MoMo/PSP) settlement statements**, and **dynamic fee/tariff rules** - using integer-pesewa accounting (`1 GHS = 100 pesewas`), deterministic auto-clearing rules, and a guardrailed AI triage workflow for unresolved suspense exceptions.
+Veris is an end-to-end payment operations data platform built on Databricks Unity Catalog and Delta Lake. It reconciles high-volume payment flows across **Core Banking ledgers**, **instant payment switch callbacks**, **Mobile Money (MoMo/PSP) settlement statements**, and **dynamic fee/tariff rules** - using integer minor-unit accounting (e.g. cents), deterministic auto-clearing rules, and a guardrailed AI triage workflow for unresolved suspense exceptions.
 
 ---
 
@@ -10,7 +10,7 @@ Veris is an end-to-end payment operations data platform built on Databricks Unit
 
 Payment operations across multiple settlement rails routinely suffer from timing cut-off shifts ($T+1$ postings), withheld operator/switch fees, duplicate webhook callbacks, and missing legs that pile up in suspense accounts. Veris separates **high-throughput deterministic clearing** from **human-supervised exception triage**:
 
-* **Zero Floating-Point Drift:** All monetary fields (`gross_amount_pesewas`, `fee_amount_pesewas`, `net_amount_pesewas`) are modeled as exact 64-bit integers.
+* **Zero Floating-Point Drift:** All monetary fields (`gross_amount_minor`, `fee_amount_minor`, `net_amount_minor`) are modeled as exact 64-bit integers.
 * **Quarantine-First Ingestion:** Malformed JSON payloads, missing external reference IDs, and invalid amounts are isolated into a `quarantine` Delta table without stalling downstream streams.
 * **Deterministic Auto-Clear Engine:** Automatically clears exact matches, cut-off boundary shifts, and expected tariff fee variances before an LLM is ever invoked.
 * **Guardrailed Suspense Triage Agent:** Investigates remaining exceptions using read-only Unity Catalog tools, cites exact transaction IDs and timestamps, and enforces a deterministic Policy Gate requiring human analyst sign-off before any adjustment or reversal.
@@ -25,7 +25,7 @@ Veris is organized across five logical stages governed by Unity Catalog, orchest
 
 1. **Sources**
    * **MoMo Settlements** *(semi-structured JSONL)* — Mobile money & PSP batch settlement drops.
-   * **Switch Callbacks** *(semi-structured JSONL)* — Real-time GhIPSS GIP payment callbacks.
+   * **Switch Callbacks** *(semi-structured JSONL)* — Real-time instant payment switch callbacks.
    * **Core Banking Ledger** *(structured CDC Parquet)* — Internal suspense/clearing account postings (`c`/`u`/`d` change events).
    * **Fee & Tariff Rules** *(structured CDC Parquet)* — Rail-specific basis-point/fixed fees and daily GMT cut-off windows.
 2. **Ingest**
@@ -73,7 +73,7 @@ Observability spans `Ingest`, `Storage`, and `Serve` via **Unity Catalog System 
 | :--- | :--- | :--- | :--- |
 | **Ingestion Freshness** | Landing-to-Bronze latency | **$\le 5$ min** (P95) rail callbacks; **$\le 15$ min** CDC batches | Trigger DataOps lag alert |
 | **Daily Recon Close** | Bronze $\rightarrow$ Gold pipeline completion | Complete by **07:30 GMT** daily ($T+1$ close) | Page on-call engineer at 07:15 GMT if incomplete |
-| **Data Quality** | Quarantine rate & ledger balance conservation | **$< 0.5\%$** quarantine rate; **0 pesewas** unexplained drift | Halt auto-clear & fire quarantine spike alert |
+| **Data Quality** | Quarantine rate & ledger balance conservation | **$< 0.5\%$** quarantine rate; **0 minor units** unexplained drift | Halt auto-clear & fire quarantine spike alert |
 | **Suspense Resolution** | Auto-clear rate & exception turnaround | **$\ge 92\%$** auto-clear; **$< 4\text{h}$** triage packet; **$< 24\text{h}$** high-value sign-off | Escalate aged items in `Ops Triage App` |
 
 ---
@@ -91,5 +91,5 @@ veris-lakehouse/
 │   └── 04_gold_reconcile_suspense.py  # Deterministic matching, auto-clear & suspense aging
 └── data/
     └── landing/
-        ├── statements_and_callbacks/  # Semi-structured MoMo & GhIPSS JSONL drops
+        ├── statements_and_callbacks/  # Semi-structured mobile money & switch JSONL drops
         └── cdc_ledger_and_tariffs/    # Structured Core Ledger & Tariff CDC Parquet batches
