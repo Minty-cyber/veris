@@ -2,7 +2,7 @@
 
 **Multi-Rail Payment Settlement & Suspense Reconciliation Lakehouse on Databricks**
 
-Veris is an end-to-end payment operations data platform built on Databricks Unity Catalog and Delta Lake. It reconciles high-volume payment flows across **Core Banking ledgers**, **GhIPSS Instant Pay (GIP) switch callbacks**, **Mobile Money (MoMo/PSP) settlement statements**, and **dynamic fee/tariff rules**—using integer-pesewa accounting (`1 GHS = 100 pesewas`), deterministic auto-clearing rules, and a guardrailed AI triage workflow for unresolved suspense exceptions.
+Veris is an end-to-end payment operations data platform built on Databricks Unity Catalog and Delta Lake. It reconciles high-volume payment flows across **Core Banking ledgers**, **GhIPSS Instant Pay (GIP) switch callbacks**, **Mobile Money (MoMo/PSP) settlement statements**, and **dynamic fee/tariff rules** - using integer-pesewa accounting (`1 GHS = 100 pesewas`), deterministic auto-clearing rules, and a guardrailed AI triage workflow for unresolved suspense exceptions.
 
 ---
 
