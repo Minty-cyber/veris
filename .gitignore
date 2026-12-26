@@ -3,3 +3,4 @@ data/landing/**/*.jsonl
 data/landing/**/*.parquet
 __pycache__/
 .pytest_cache/
+CLAUDE.md

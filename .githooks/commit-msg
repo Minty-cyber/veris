@@ -1,0 +1,22 @@
+#!/bin/sh
+# Check the commit message format and reject AI credit lines.
+subject=$(grep -v '^#' "$1" | sed '/^[[:space:]]*$/d' | head -n 1)
+
+if grep -Eiq '^co-authored-by:.*(claude|anthropic|copilot|cursor|codex|openai|gemini)|generated (with|by) .*(claude|copilot|cursor|codex|chatgpt|gemini)' "$1"; then
+    echo "Remove the AI credit line from the commit message." >&2
+    exit 1
+fi
+
+case "$subject" in
+    "Merge "*|"Revert "*|"fixup! "*|"squash! "*) exit 0 ;;
+esac
+
+if ! printf '%s\n' "$subject" | grep -Eq '^(feat|fix|test|docs|refactor|chore)(\([a-z0-9-]+\))?: [^ ].*$'; then
+    echo "Use 'type: short summary' with type feat, fix, test, docs, refactor or chore." >&2
+    exit 1
+fi
+
+if [ "${#subject}" -gt 72 ]; then
+    echo "Keep the first line to 72 characters or fewer." >&2
+    exit 1
+fi

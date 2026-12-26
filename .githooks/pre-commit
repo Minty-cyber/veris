@@ -1,0 +1,6 @@
+#!/bin/sh
+# Block direct commits to main.
+if [ "$(git symbolic-ref --short -q HEAD)" = "main" ]; then
+    echo "Direct commits to main are blocked. Create a branch: git switch -c feat/<name>" >&2
+    exit 1
+fi
