@@ -60,7 +60,7 @@ Governance is enforced in **Unity Catalog**:
 The **Suspense Triage Agent is propose-only**:
 
 * It recommends resolutions and never writes to ledger or settlement tables.
-* Approval is required above a value threshold.
+* Every adjustment or reversal requires human analyst sign-off, regardless of value. A value threshold may be added later.
 * Every input and output is audited.
 
 ---
