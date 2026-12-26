@@ -110,6 +110,9 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 # Create .venv with Python 3.12 and install all dependencies from uv.lock
 uv sync
 
+# Turn on the Git hooks (once per clone)
+git config core.hooksPath .githooks
+
 # Run tests and lint
 uv run pytest
 uv run ruff check .
