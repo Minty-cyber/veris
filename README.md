@@ -83,7 +83,9 @@ Observability spans `Ingest`, `Storage`, and `Serve` via **Unity Catalog System 
 ```text
 veris-lakehouse/
 ├── databricks.yml                     # Databricks Asset Bundle (dev / prod targets & Lakeflow job)
-├── pyproject.toml                     # Python project dependencies & linting config
+├── pyproject.toml                     # Project metadata, dependencies & tool config (managed by uv)
+├── uv.lock                            # Locked dependency versions (commit this)
+├── .python-version                    # Python version uv uses locally (3.12)
 ├── src/
 │   ├── 01_generate_synthetic_rails.py # Multi-rail synthetic dataset generator (250k–500k txns)
 │   ├── 02_bronze_autoloader.py        # Auto Loader ingestion + Quarantine routing
@@ -93,3 +95,27 @@ veris-lakehouse/
     └── landing/
         ├── statements_and_callbacks/  # Semi-structured mobile money & switch JSONL drops
         └── cdc_ledger_and_tariffs/    # Structured Core Ledger & Tariff CDC Parquet batches
+```
+
+---
+
+## Local Development
+
+Veris uses [uv](https://docs.astral.sh/uv/) to manage Python and dependencies through `pyproject.toml`.
+
+```bash
+# Install uv (once)
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Create .venv with Python 3.12 and install all dependencies from uv.lock
+uv sync
+
+# Run tests and lint
+uv run pytest
+uv run ruff check .
+uv run ruff format .
+
+# Add dependencies
+uv add <package>             # runtime dependency
+uv add --dev <package>       # dev-only dependency (tests, linting)
+```

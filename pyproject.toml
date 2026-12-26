@@ -1,0 +1,28 @@
+[project]
+name = "veris-lakehouse"
+version = "0.1.0"
+description = "Databricks lakehouse that reconciles payments across mobile money, switch and core banking rails, auto-clears matches and sends exceptions to a human-approved AI triage agent."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "duckdb>=1.1",
+    "pytest>=8.3",
+    "ruff>=0.8",
+]
+
+[tool.uv]
+# Pipeline scripts run as Databricks notebooks/jobs, not as an installable package.
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
